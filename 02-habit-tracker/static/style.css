@@ -1,0 +1,148 @@
+/* 习惯打卡的极简样式：尽量不引入框架，方便初学者读 CSS */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f4f6f8;
+  color: #1f2933;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: #1e3a5f;
+  color: #fff;
+}
+
+.brand {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link {
+  color: #1e3a5f;
+}
+
+.container {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e1e6eb;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+input {
+  padding: 8px 10px;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+button,
+.button {
+  padding: 8px 14px;
+  border: 1px solid #1e3a5f;
+  border-radius: 6px;
+  background: #1e3a5f;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button.danger {
+  background: #b42318;
+  border-color: #b42318;
+}
+
+.inline {
+  display: inline;
+}
+
+.habit-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.habit-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e3a5f;
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.muted {
+  color: #7b8794;
+  margin: 6px 0 0;
+}
+
+.empty {
+  color: #7b8794;
+  text-align: center;
+}
+
+.stats {
+  display: flex;
+  gap: 24px;
+  margin: 12px 0;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  color: #1e3a5f;
+}
+
+.stat span {
+  color: #7b8794;
+  font-size: 13px;
+}
+
+.day-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.day {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid #f0f3f6;
+  color: #7b8794;
+}
+
+.day.done {
+  color: #1e7d32;
+  background: #ecfdf3;
+}

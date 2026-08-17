@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ habit.name }} - 习惯打卡{% endblock %}
+
+{% block content %}
+<a class="link" href="/">← 返回列表</a>
+
+<section class="card">
+  <h2>{{ habit.name }}</h2>
+  <p class="muted">{{ habit.description }}</p>
+  <div class="stats">
+    <div class="stat">
+      <strong>{{ streak }}</strong>
+      <span>连续天数</span>
+    </div>
+    <div class="stat">
+      <strong>{{ checked_count }}</strong>
+      <span>累计打卡</span>
+    </div>
+  </div>
+  <form method="post" action="/habits/{{ habit.id }}/toggle">
+    <button type="submit">今天打卡 / 取消</button>
+  </form>
+</section>
+
+<section class="card">
+  <h3>最近 14 天</h3>
+  <ul class="day-list">
+    {% for day in days %}
+    <li class="day {{ 'done' if day.checked else '' }}">
+      {{ day.date.strftime('%m-%d') }}
+      <span>{{ '已完成' if day.checked else '未打卡' }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

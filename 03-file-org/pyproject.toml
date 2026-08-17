@@ -1,0 +1,22 @@
+[project]
+name = "file-org"
+version = "0.1.0"
+description = "文件管家：按规则整理文件夹，支持预览、执行和撤销"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+file-org = "file_org.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["file_org"]
