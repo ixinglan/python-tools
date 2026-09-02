@@ -9,10 +9,21 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/">习惯打卡</a>
-    <a class="link" href="/health">健康检查</a>
+    <nav class="nav">
+      {% if current_user %}
+        <span class="nav-user">{{ current_user.display_name or current_user.username }}</span>
+        <form method="post" action="/logout" class="inline">
+          <button class="ghost" type="submit">退出</button>
+        </form>
+      {% else %}
+        <a class="nav-link" href="/login">登录</a>
+        <a class="nav-link" href="/register">注册</a>
+      {% endif %}
+    </nav>
   </header>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

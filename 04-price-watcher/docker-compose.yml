@@ -1,0 +1,7 @@
+services:
+  price-watcher:
+    build: .
+    environment:
+      WATCH_ITEMS_JSON: '[{"name": "示例键盘", "url": "https://example.com/keyboard", "price_selector": ".price", "target_price": 199}]'
+      INTERVAL_MINUTES: "60"
+    restart: unless-stopped

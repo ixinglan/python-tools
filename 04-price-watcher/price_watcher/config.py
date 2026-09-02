@@ -39,6 +39,26 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     notify_to: str = ""
 
+    # Webhook 通知（企业微信机器人 / Telegram / 自定义服务）
+    webhook_url: str = ""
+    # 额外请求头，JSON 字符串，例如 {"Authorization": "Bearer xxx"}
+    webhook_headers_json: str = "{}"
+
+    # 请求间隔（秒）：抓完一个商品等一会儿，避免对网站造成压力
+    request_delay_seconds: float = 1.5
+
+    # 连续上涨 N 天后提醒"别再等了"；0 表示关闭该提醒
+    rise_alert_days: int = 0
+
+    # 单次降价超过多少百分比就提醒
+    drop_alert_percent: float = 5.0
+
+    @property
+    def webhook_headers(self) -> dict[str, str]:
+        import json
+
+        return json.loads(self.webhook_headers_json)
+
     @property
     def watch_items(self) -> list[WatchItem]:
         """把 JSON 字符串解析成 WatchItem 对象列表。"""

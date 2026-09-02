@@ -4,10 +4,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 import uvicorn
 
 from .db import init_db
-from .routers import pages
+from .routers import auth, pages
 
 
 @asynccontextmanager
@@ -19,8 +20,20 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="习惯打卡", lifespan=lifespan)
 
+# 会话中间件：用带签名的 Cookie 保存登录状态。
+# SECRET 在生产环境必须改成随机长字符串（从环境变量读取更安全）。
+app.add_middleware(
+    SessionMiddleware,
+    secret_key="habit-tracker-dev-secret-change-me",
+    session_cookie="habit_session",
+    max_age=60 * 60 * 24 * 7,  # 7 天
+    same_site="lax",
+    https_only=False,
+)
+
 # /static 路径映射到项目根目录的 static 文件夹
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.include_router(auth.router)
 app.include_router(pages.router)
 
 

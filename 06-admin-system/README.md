@@ -43,6 +43,13 @@ npm run dev
 
 打开 <http://localhost:5173>，账号 `admin / admin123` 登录。接口文档见 <http://127.0.0.1:8000/docs>。
 
+生产部署（Docker Compose，前端在 8080）：
+
+```bash
+docker compose up -d --build
+# 打开 http://localhost:8080
+```
+
 ## 学习建议
 
 先看后端代码：`app/core/security.py`（JWT 登录）-> `app/api/v1/auth.py`（登录接口）-> `app/models`（表结构）-> `app/api/v1/users.py`（CRUD 示例）。

@@ -32,21 +32,20 @@ uv run habit-server
 - 产出：创建/删除习惯、今天打卡/取消、连续天数统计
 - 尝试练习：把"最近 14 天"改成日历视图
 
-### 阶段 2：数据可视化
+### 阶段 2：数据可视化（已完成）
 
-- 学习目标：前端引入 Chart.js，把打卡数据画成热力图/折线图
-- 产出：详情页出现月度打卡热力图
-- 尝试练习：增加"补卡"功能，允许给过去 7 天打卡
+- 学习目标：前端引入 Chart.js，把打卡数据画成折线图
+- 产出：详情页出现最近 30 天打卡走势图 + 补卡表单
+- 产出：`/habits/{id}/chart-data` JSON 数据接口
 
-### 阶段 3：用户系统
+### 阶段 3：用户系统（已完成）
 
-- 学习目标：注册登录、密码哈希、Cookie/Session、数据隔离
+- 学习目标：注册登录、PBKDF2 密码哈希、签名 Cookie Session、数据隔离
 - 产出：每个用户只能看到自己的习惯
-- 尝试练习：使用 JWT 或 OAuth 第三方登录
 
-### 阶段 4：打磨与部署
+### 阶段 4：打磨与部署（已完成）
 
-- 学习目标：完整测试、Docker 容器化、生产部署
+- 学习目标：完整测试、Docker 容器化
 - 产出：`docker compose up` 一键启动，`pytest` 全量通过
 
 ## 项目结构
@@ -56,8 +55,10 @@ app/
   main.py           FastAPI 入口
   db.py             数据库连接与建表
   models.py         数据模型
-  routers/pages.py  页面路由
+  routers/pages.py  习惯页面与打卡
+  routers/auth.py   注册登录
   services/streaks.py  连续打卡计算（纯函数）
+  services/security.py  密码哈希
 templates/          Jinja2 模板
 static/             CSS 静态文件
 tests/              单元测试
@@ -65,4 +66,4 @@ tests/              单元测试
 
 ## 复杂逻辑流程图
 
-[查看 AST 自动生成的流程图](docs/flowcharts.md)，重点看 `compute_streak` 的连续天数计算逻辑。
+[查看 AST 自动生成的流程图](docs/flowcharts.md)（连续天数）+ [页面登录与补卡流程](docs/flowcharts-pages.md)。

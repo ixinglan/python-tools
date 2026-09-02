@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>记账仪表盘</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, "PingFang SC", sans-serif; background: #f4f6f8; color: #1f2933; }
+    main { max-width: 980px; margin: 0 auto; padding: 24px 16px; }
+    h1 { margin: 0 0 8px; }
+    .muted { color: #7b8794; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 20px 0; }
+    .stat { background: #fff; border: 1px solid #e1e6eb; border-radius: 8px; padding: 16px; }
+    .stat strong { display: block; font-size: 26px; color: #1e3a5f; }
+    .stat span { color: #7b8794; font-size: 13px; }
+    .over { color: #b42318; font-weight: 600; }
+    .safe { color: #1e7d32; font-weight: 600; }
+    .panel { background: #fff; border: 1px solid #e1e6eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #f0f3f6; }
+    form { display: flex; gap: 8px; align-items: center; }
+    input, button { padding: 8px 10px; border: 1px solid #cbd2d9; border-radius: 6px; font-size: 14px; }
+    button { background: #1e3a5f; border-color: #1e3a5f; color: #fff; cursor: pointer; }
+    img.chart { width: 100%; border-radius: 8px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>记账仪表盘</h1>
+  <p class="muted">查看每月支出与分类占比</p>
+
+  <form method="get" action="/">
+    <label>年份
+      <input type="number" name="year" value="{{ year }}" min="2000" max="2100">
+    </label>
+    <label>月份
+      <input type="number" name="month" value="{{ month }}" min="1" max="12">
+    </label>
+    <button type="submit">查询</button>
+  </form>
+
+  <section class="stats">
+    <div class="stat">
+      <strong>¥{{ "%.2f"|format(summary.total) }}</strong>
+      <span>总支出</span>
+    </div>
+    <div class="stat">
+      <strong>{{ summary.count }}</strong>
+      <span>消费分类数</span>
+    </div>
+    {% if budget is not none %}
+    <div class="stat">
+      <strong>¥{{ "%.2f"|format(budget) }}</strong>
+      <span>预算</span>
+    </div>
+    <div class="stat">
+      {% if remaining is not none and remaining >= 0 %}
+        <strong class="safe">¥{{ "%.2f"|format(remaining) }}</strong>
+        <span>预算剩余</span>
+      {% else %}
+        <strong class="over">¥{{ "%.2f"|format(over_by or 0) }}</strong>
+        <span>已超支</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>分类支出（柱状图 + 占比）</h2>
+    <img class="chart" src="{{ chart_url }}" alt="月度分类支出图">
+  </section>
+
+  <section class="panel">
+    <h2>明细</h2>
+    <table>
+      <thead><tr><th>分类</th><th>金额</th><th>占比</th></tr></thead>
+      <tbody>
+      {% for row in summary.by_category %}
+        <tr>
+          <td>{{ row.category }}</td>
+          <td>¥{{ "%.2f"|format(row.total) }}</td>
+          <td>{{ "%.1f"|format(row.total / summary.total * 100 if summary.total else 0) }}%</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3">本月暂无数据</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

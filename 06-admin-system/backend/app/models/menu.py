@@ -22,6 +22,10 @@ class Menu(Base):
     title: Mapped[str] = mapped_column(String(50), comment="菜单标题")
     path: Mapped[str] = mapped_column(String(100), default="", comment="前端路由路径")
     icon: Mapped[str] = mapped_column(String(50), default="", comment="图标名（Element Plus 图标）")
+    # type: menu=导航菜单，button=按钮级操作（用户管理-新建 等）
+    type: Mapped[str] = mapped_column(String(20), default="menu", comment="menu / button")
+    # 按钮级权限编码，例如 system:user:create；菜单也可以留空
+    permission: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, unique=True, comment="权限编码")
     parent_id: Mapped[Optional[int]] = mapped_column(ForeignKey("menus.id"), nullable=True)
     sort_order: Mapped[int] = mapped_column(default=0)
     visible: Mapped[bool] = mapped_column(Boolean, default=True, comment="是否显示")

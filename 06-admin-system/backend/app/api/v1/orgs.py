@@ -9,7 +9,7 @@ from ...models.org import Organization
 from ...models.user import User
 from ...schemas import OrgCreate, OrgOut, OrgUpdate
 from ...utils.tree import build_tree
-from .deps import require_admin
+from .deps import require_admin, require_permission
 
 router = APIRouter(prefix="/orgs", tags=["组织管理"])
 
@@ -34,7 +34,7 @@ def org_tree(db: Session = Depends(get_db), _: User = Depends(require_admin)) ->
 
 
 @router.post("", response_model=OrgOut, status_code=status.HTTP_201_CREATED)
-def create_org(payload: OrgCreate, db: Session = Depends(get_db), _: User = Depends(require_admin)) -> OrgOut:
+def create_org(payload: OrgCreate, db: Session = Depends(get_db), _: User = Depends(require_permission("system:org:create"))) -> OrgOut:
     """新增组织节点。"""
     if db.scalar(select(Organization).where(Organization.name == payload.name)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="组织名称已存在")
@@ -49,7 +49,7 @@ def update_org(
     org_id: int,
     payload: OrgUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_admin),
+    _: User = Depends(require_permission("system:org:update")),
 ) -> OrgOut:
     """修改组织节点。"""
     org = db.get(Organization, org_id)
@@ -64,7 +64,7 @@ def update_org(
 
 
 @router.delete("/{org_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_org(org_id: int, db: Session = Depends(get_db), _: User = Depends(require_admin)) -> None:
+def delete_org(org_id: int, db: Session = Depends(get_db), _: User = Depends(require_permission("system:org:delete"))) -> None:
     """删除组织节点：有子节点或用户时禁止删除。"""
     org = db.get(Organization, org_id)
     if org is None:

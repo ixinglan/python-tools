@@ -112,6 +112,8 @@ class MenuBase(BaseSchema):
     title: str
     path: str = ""
     icon: str = ""
+    type: str = "menu"
+    permission: Optional[str] = None
     parent_id: Optional[int] = None
     sort_order: int = 0
     visible: bool = True
@@ -129,6 +131,15 @@ class MenuOut(MenuBase):
     id: int
     created_at: datetime
     children: list["MenuOut"] = []
+
+
+class UserPage(BaseSchema):
+    """用户列表分页返回。"""
+
+    items: list[UserOut]
+    total: int
+    page: int
+    page_size: int
 
 
 # ---------- 角色 ----------
@@ -157,3 +168,4 @@ class RoleOut(RoleBase):
 # 递归类型（树形结构）需要调用 model_rebuild 让 Pydantic 解析前向引用
 OrgOut.model_rebuild()
 MenuOut.model_rebuild()
+UserPage.model_rebuild()

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from file_org.organizer import organize_folder
+from file_org.organizer import archive_by_month
 
 
 def make_files(directory: Path) -> None:
@@ -50,3 +51,14 @@ def test_undo_restores_files(tmp_path: Path) -> None:
     assert len(actions) == 2
     assert (tmp_path / "photo.png").exists()
     assert (tmp_path / "notes.md").exists()
+
+
+def test_archive_by_month(tmp_path: Path) -> None:
+    """归档按修改时间进入 YYYY-MM 目录。"""
+    (tmp_path / "old.log").write_text("old", encoding="utf-8")
+    archive_by_month(tmp_path, dry_run=False)
+    # 刚创建的临时文件修改时间是今天，应该进入当前年月目录
+    import datetime
+
+    month_dir = datetime.date.today().strftime("%Y-%m")
+    assert (tmp_path / month_dir / "old.log").exists()

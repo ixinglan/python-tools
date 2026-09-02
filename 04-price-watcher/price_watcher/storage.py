@@ -63,3 +63,13 @@ def get_history(item_name: str, limit: int = 30) -> list[dict[str, Any]]:
             (item_name, limit),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def recent_prices(item_name: str, limit: int = 10) -> list[float]:
+    """返回某商品最近的价格列表（按时间从新到旧）。"""
+    with get_connection() as connection:
+        rows = connection.execute(
+            "SELECT price FROM price_history WHERE item_name = ? ORDER BY id DESC LIMIT ?",
+            (item_name, limit),
+        ).fetchall()
+    return [row["price"] for row in rows]

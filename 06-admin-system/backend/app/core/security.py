@@ -9,6 +9,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from ..db.session import get_db
+from ..models.menu import Menu
+from ..models.role import Role
 from ..models.user import User
 from .config import settings
 
@@ -77,3 +79,23 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     if not any(role.code == "admin" for role in current_user.roles):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="没有管理员权限")
     return current_user
+
+
+def require_permission(permission: str):
+    """按钮级权限依赖：管理员放行；其他人需要拥有对应权限编码的菜单。
+
+    用法：Depends(require_permission("system:user:create"))
+    """
+
+    def checker(current_user: User = Depends(get_current_user)) -> User:
+        # 超级管理员拥有全部权限
+        if any(role.code == "admin" for role in current_user.roles):
+            return current_user
+        # 普通用户遍历自己角色关联的菜单，找权限编码
+        for role in current_user.roles:
+            for menu in role.menus:
+                if menu.permission == permission:
+                    return current_user
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"缺少权限: {permission}")
+
+    return checker

@@ -9,9 +9,10 @@ import typer
 
 from .config import Settings
 from .fetcher import fetch_html
-from .notifier import notify
+from .notifier import alert_reasons, notify
 from .parser import parse_price
 from . import storage
+from .storage import recent_prices
 
 app = typer.Typer(help="价格监控：定时抓取网页价格，触达目标价时提醒")
 console = Console()
@@ -39,6 +40,8 @@ def check_once(settings: Settings) -> None:
             continue
 
         previous = storage.get_latest_price(item.name)
+        recent = recent_prices(item.name, limit=10) if previous is not None else []
+        # 注意：recent_prices 不包含本次价格；取完历史后再保存当前读数
         storage.save_reading(item.name, price)
         status = "无历史"
         if previous is not None:
@@ -46,10 +49,16 @@ def check_once(settings: Settings) -> None:
 
         # 触达目标价（比目标价低或等于）时通知
         if item.target_price is not None and price <= item.target_price:
-            notify(f"{item.name} 当前 ¥{price:.2f}，已达到目标价 ¥{item.target_price:.2f}", settings)
+            message = f"{item.name} 当前 ¥{price:.2f}，已达到目标价 ¥{item.target_price:.2f}"
+            notify(message, settings)
             status += " [bold green]目标达成[/bold green]"
 
+        # 降价/连续上涨趋势提醒
+        for reason in alert_reasons(item.name, price, previous, settings, recent):
+            notify(reason, settings)
+
         table.add_row(item.name, f"¥{price:.2f}", f"¥{previous:.2f}" if previous else "-", status)
+        time.sleep(settings.request_delay_seconds)
 
     console.print(table)
 

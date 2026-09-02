@@ -43,7 +43,7 @@ onMounted(async () => {
     menusApi.tree(),
   ]);
   cards.value = [
-    { label: "用户数", value: String(users.data.length) },
+    { label: "用户数", value: String(users.data.total) },
     { label: "组织数", value: String(countNodes(orgs.data)) },
     { label: "角色数", value: String(roles.data.length) },
     { label: "菜单数", value: String(countNodes(menus.data)) },

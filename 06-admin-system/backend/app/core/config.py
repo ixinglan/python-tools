@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60 * 24
     # 前端开发服务器的地址，多个地址用逗号分隔
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # 日志级别
+    log_level: str = "INFO"
+    # 可选 Redis 缓存地址；留空则使用进程内缓存（适合学习/单机）
+    redis_url: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

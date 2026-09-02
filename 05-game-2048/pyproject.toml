@@ -8,7 +8,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+    "pytest>=8.0",
+    "pyinstaller>=6.6",  # 阶段 4：打包成独立应用
+]
 
 [project.scripts]
 game-2048 = "game2048.main:run"

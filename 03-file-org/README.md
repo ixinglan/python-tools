@@ -22,6 +22,10 @@ uv run file-org run ~/Downloads --apply
 
 # 后悔了？一键撤销
 uv run file-org rollback ~/Downloads
+
+# 重复文件与日期归档
+uv run file-org dedupe ~/Downloads
+uv run file-org archive ~/Downloads --apply
 ```
 
 ## 阶段路线图
@@ -36,21 +40,20 @@ uv run file-org rollback ~/Downloads
 - 产出：整理、预览、撤销三条完整链路，配有 pytest 测试
 - 尝试练习：给整理命令加 `--verbose`，输出每个文件移动的原因
 
-### 阶段 2：自定义规则
+### 阶段 2：自定义规则（已完成）
 
-- 学习目标：配置文件设计、JSON 读写、规则合并
-- 产出：用 `--rules my-rules.json` 自定义分类
-- 尝试练习：支持 YAML 格式规则，按文件名关键词（如 `invoice`）分类
+- 学习目标：配置文件设计、JSON/YAML 读写、规则合并
+- 产出：`--rules my-rules.yaml` 支持扩展名与文件名关键词（如 `invoice`）
 
-### 阶段 3：智能整理
+### 阶段 3：智能整理（已完成）
 
 - 学习目标：哈希算法、批量去重、按日期归档
-- 产出：`dedupe` 命令找出重复文件；支持按"年/月"子目录归档
+- 产出：`dedupe` 找出重复文件、`archive` 按 YYYY-MM 归档
 
-### 阶段 4：发布
+### 阶段 4：发布（已完成）
 
-- 学习目标：打包成可安装命令、完善错误处理、覆盖率测试
-- 产出：`uv build` 后全局安装使用
+- 学习目标：打包成可安装命令、错误处理、覆盖率测试
+- 产出：`uv build` 后安装使用；全部功能均有 pytest 覆盖
 
 ## 项目结构
 
@@ -59,10 +62,11 @@ file_org/
   rules.py       分类规则
   organizer.py   核心整理逻辑
   undo_log.py    撤销日志
+  duplicates.py  重复文件查找
   cli.py         命令行入口
 tests/           单元测试
 ```
 
 ## 复杂逻辑流程图
 
-[查看 AST 自动生成的流程图](docs/flowcharts.md)，重点看 `organize_folder` 的完整整理流程。
+[查看 AST 自动生成的流程图](docs/flowcharts.md)（整理流程）+ [重复文件查找流程](docs/flowcharts-duplicates.md)。

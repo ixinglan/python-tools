@@ -1,5 +1,6 @@
 """存储层：封装所有 SQLite 数据库操作。"""
 
+import calendar
 from datetime import date
 from pathlib import Path
 from typing import Optional
@@ -51,12 +52,21 @@ def add_expense(amount: float, category: str, note: str, spend_date: date) -> Ex
     return expense
 
 
-def list_expenses(limit: int = 20, category: Optional[str] = None) -> list[Expense]:
-    """按时间倒序返回最近的消费记录，可按分类过滤。"""
+def list_expenses(
+    limit: Optional[int] = 20,
+    category: Optional[str] = None,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+) -> list[Expense]:
+    """按时间倒序返回消费记录，可按分类、日期范围过滤。"""
     with Session(engine) as session:
         statement = select(Expense).order_by(Expense.spend_date.desc(), Expense.id.desc())
         if category:
             statement = statement.where(Expense.category == category)
+        if start_date:
+            statement = statement.where(Expense.spend_date >= start_date)
+        if end_date:
+            statement = statement.where(Expense.spend_date <= end_date)
         if limit:
             statement = statement.limit(limit)
         # scalars() 直接返回模型对象列表；exec() 在部分 SQLModel 版本里返回 Row
@@ -86,3 +96,9 @@ def monthly_summary(year: int, month: int) -> dict:
             "count": len(by_category),
             "by_category": [{"category": row[0], "total": row[1]} for row in by_category],
         }
+
+
+def month_boundaries(year: int, month: int) -> tuple[date, date]:
+    """返回某个月的第一天和最后一天，用于日期范围查询。"""
+    last_day = calendar.monthrange(year, month)[1]
+    return date(year, month, 1), date(year, month, last_day)

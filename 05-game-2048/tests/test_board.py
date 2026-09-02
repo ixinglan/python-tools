@@ -58,3 +58,17 @@ def test_can_move_with_merge():
     board = Board()
     board.grid = [[2, 4, 8, 16], [32, 64, 128, 256], [512, 1024, 2048, 4096], [8192, 16384, 32768, 32768]]
     assert board.can_move() is True
+
+
+def test_undo_restores_previous_state():
+    board = Board()
+    board.grid = [[2, 0, 2, 4], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+    board.move("left", spawn=False)
+    assert board.grid[0] == [4, 4, 0, 0]
+    assert board.undo() is True
+    assert board.grid[0] == [2, 0, 2, 4]
+
+
+def test_undo_when_nothing_to_undo():
+    board = Board()
+    assert board.undo() is False

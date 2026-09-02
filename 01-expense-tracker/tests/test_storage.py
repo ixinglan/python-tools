@@ -43,3 +43,25 @@ def test_monthly_summary(tmp_path):
     result = storage.monthly_summary(2026, 8)
     assert result["total"] == 30
     assert {row["category"] for row in result["by_category"]} == {"交通", "餐饮"}
+
+
+def test_list_by_date_range(tmp_path):
+    engine = make_temp_engine(tmp_path)
+    storage.engine = engine
+    with Session(engine) as session:
+        session.add_all(
+            [
+                Expense(amount=1, category="测试", note="a", spend_date=date(2026, 7, 31)),
+                Expense(amount=2, category="测试", note="b", spend_date=date(2026, 8, 1)),
+                Expense(amount=3, category="测试", note="c", spend_date=date(2026, 8, 2)),
+            ],
+        )
+        session.commit()
+    records = storage.list_expenses(limit=None, start_date=date(2026, 8, 1), end_date=date(2026, 8, 1))
+    assert [record.note for record in records] == ["b"]
+
+
+def test_month_boundaries():
+    start, end = storage.month_boundaries(2026, 2)
+    assert start.isoformat() == "2026-02-01"
+    assert end.isoformat() == "2026-02-28"

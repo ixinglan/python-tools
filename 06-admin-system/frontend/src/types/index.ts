@@ -32,7 +32,16 @@ export interface MenuNode {
   parent_id: number | null;
   sort_order: number;
   visible: boolean;
+  type: string;
+  permission: string | null;
   children?: MenuNode[];
+}
+
+export interface UserPage {
+  items: User[];
+  total: number;
+  page: number;
+  page_size: number;
 }
 
 export interface OrgNode {

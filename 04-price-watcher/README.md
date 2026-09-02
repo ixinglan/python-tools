@@ -25,6 +25,12 @@ uv run price-watcher check
 uv run price-watcher watch
 ```
 
+Docker 持续运行：
+
+```bash
+docker compose up -d
+```
+
 ## 阶段路线图
 
 ### 阶段 0：项目骨架（已完成）
@@ -42,16 +48,15 @@ uv run price-watcher watch
 - 学习目标：SQLite 增删改查、历史趋势数据
 - 产出：每次价格都入库，输出"上次价格/涨跌状态"
 
-### 阶段 3：提醒升级
+### 阶段 3：提醒升级（已完成）
 
-- 学习目标：SMTP 邮件、第三方通知（企业微信/Telegram webhook）
-- 产出：价格触达目标时发邮件或推送到手机
-- 尝试练习：价格连续 3 天上涨时提示"别等了"
+- 学习目标：SMTP 邮件、Webhook（企业微信/Telegram/自定义）
+- 产出：目标价、降价百分比、连续上涨三种提醒
 
-### 阶段 4：稳定运行
+### 阶段 4：稳定运行（已完成）
 
-- 学习目标：异常重试、限速、Docker 定时任务
-- 产出：抓取失败自动重试 3 次，`docker compose` 里按 cron 运行
+- 学习目标：异常重试、限速、Docker
+- 产出：抓取失败指数退避自动重试、请求间隔限速、`docker compose up -d` 运行
 
 ## 项目结构
 
@@ -68,4 +73,4 @@ tests/          单元测试
 
 ## 复杂逻辑流程图
 
-[查看 AST 自动生成的流程图](docs/flowcharts.md)，重点看 `check_once` 的"抓取-解析-比较-通知"完整链路。
+[查看 AST 自动生成的流程图](docs/flowcharts.md)（检查链路）+ [趋势提醒判定](docs/flowcharts-notifier.md)。

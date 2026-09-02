@@ -9,10 +9,14 @@ dependencies = [
     "jinja2>=3.1",
     "sqlmodel>=0.0.22",
     "python-multipart>=0.0.9",
+    "itsdangerous>=2.2",  # 签名 Cookie：用户登录会话
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",  # FastAPI TestClient 依赖
+]
 
 [project.scripts]
 habit-server = "app.main:run"

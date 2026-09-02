@@ -9,7 +9,8 @@ from ...models.menu import Menu
 from ...models.user import User
 from ...schemas import MenuCreate, MenuOut, MenuUpdate
 from ...utils.tree import build_tree
-from .deps import require_admin
+from ...core.cache import cache
+from .deps import require_admin, require_permission
 
 router = APIRouter(prefix="/menus", tags=["菜单管理"])
 
@@ -24,6 +25,8 @@ def menu_to_dict(menu: Menu) -> dict:
         "parent_id": menu.parent_id,
         "sort_order": menu.sort_order,
         "visible": menu.visible,
+        "type": menu.type,
+        "permission": menu.permission,
         "created_at": menu.created_at,
     }
 
@@ -37,11 +40,12 @@ def menu_tree(db: Session = Depends(get_db), _: User = Depends(require_admin)) -
 
 
 @router.post("", response_model=MenuOut, status_code=status.HTTP_201_CREATED)
-def create_menu(payload: MenuCreate, db: Session = Depends(get_db), _: User = Depends(require_admin)) -> MenuOut:
+def create_menu(payload: MenuCreate, db: Session = Depends(get_db), _: User = Depends(require_permission("system:menu:create"))) -> MenuOut:
     """新增菜单。"""
     menu = Menu(**payload.model_dump())
     db.add(menu)
     db.commit()
+    cache.delete_prefix("menus:")
     return MenuOut.model_validate(menu_to_dict(menu))
 
 
@@ -50,7 +54,7 @@ def update_menu(
     menu_id: int,
     payload: MenuUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_admin),
+    _: User = Depends(require_permission("system:menu:update")),
 ) -> MenuOut:
     """修改菜单。"""
     menu = db.get(Menu, menu_id)
@@ -59,11 +63,12 @@ def update_menu(
     for field, value in payload.model_dump().items():
         setattr(menu, field, value)
     db.commit()
+    cache.delete_prefix("menus:")
     return MenuOut.model_validate(menu_to_dict(menu))
 
 
 @router.delete("/{menu_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_menu(menu_id: int, db: Session = Depends(get_db), _: User = Depends(require_admin)) -> None:
+def delete_menu(menu_id: int, db: Session = Depends(get_db), _: User = Depends(require_permission("system:menu:delete"))) -> None:
     """删除菜单：有子菜单时禁止删除。"""
     menu = db.get(Menu, menu_id)
     if menu is None:
@@ -72,3 +77,4 @@ def delete_menu(menu_id: int, db: Session = Depends(get_db), _: User = Depends(r
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="请先删除子菜单")
     db.delete(menu)
     db.commit()
+    cache.delete_prefix("menus:")

@@ -4,20 +4,27 @@ version = "0.1.0"
 description = "个人记账助手：命令行记录、查询和汇总消费"
 requires-python = ">=3.11"
 dependencies = [
-    "typer>=0.12",
-    "rich>=13.7",
-    "sqlmodel>=0.0.22",
+    "typer>=0.12",      # CLI 框架：用类型注解快速构建命令行参数解析和帮助信息
+    "rich>=13.7",       # 终端美化：彩色输出、表格、进度条，让命令行界面更好看
+    "sqlmodel>=0.0.22", # ORM：基于 Pydantic + SQLAlchemy，用数据模型直接操作 SQLite 数据库
+    "matplotlib>=3.9",  # 绘图：生成月度分类柱状图（数据可视化阶段）
+    "fastapi>=0.115",   # Web 框架：阶段 3 网页仪表盘
+    "uvicorn[standard]>=0.30",  # ASGI 服务器：把 FastAPI 应用跑起来
+    "jinja2>=3.1",      # 模板：Web 仪表盘的 HTML 模板
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+    "pytest>=8.0",      # 测试框架：编写和运行单元测试
+    "httpx>=0.27",      # FastAPI TestClient 依赖，用于 Web 接口测试
+]
 
 [project.scripts]
-expense = "expense_tracker.cli:app"
+expense = "expense_tracker.cli:main"  # 入口改为 main()：先建表，再进入命令行
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling"]    # 构建工具：负责打包项目
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["expense_tracker"]
+packages = ["expense_tracker"]  # 指定需要打包进 wheel 的源码包目录

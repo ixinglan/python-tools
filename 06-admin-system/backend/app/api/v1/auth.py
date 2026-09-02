@@ -6,10 +6,12 @@ from sqlalchemy.orm import Session, selectinload
 
 from ...core.security import create_access_token, get_current_user, verify_password
 from ...db.session import get_db
+from ...models.menu import Menu as MenuModel
 from ...models.role import Role
 from ...models.user import User
 from ...schemas import LoginRequest, TokenResponse, UserOut
 from ...utils.tree import build_tree
+from ...core.cache import cache
 from .serializers import user_to_out
 
 router = APIRouter(prefix="/auth", tags=["认证"])
@@ -53,10 +55,17 @@ def my_menus(current_user: User = Depends(get_current_user)) -> list[dict]:
 
     实现：把所有角色的菜单合并去重，再拼成树。
     """
+    cache_key = f"menus:{current_user.id}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        import json
+
+        return json.loads(cached)
+
     menus: dict[int, dict] = {}
     for role in current_user.roles:
         for menu in role.menus:
-            if not menu.visible:
+            if not menu.visible or menu.type != "menu":
                 continue
             menus[menu.id] = {
                 "id": menu.id,
@@ -67,4 +76,31 @@ def my_menus(current_user: User = Depends(get_current_user)) -> list[dict]:
                 "sort_order": menu.sort_order,
             }
     items = list(menus.values())
-    return build_tree(items)
+    tree = build_tree(items)
+    import json
+
+    cache.set(cache_key, json.dumps(tree, ensure_ascii=False), ttl_seconds=60)
+    return tree
+
+
+@router.get("/permissions")
+def my_permissions(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[str]:
+    """返回当前用户拥有的按钮级权限编码，供前端控制按钮显隐。"""
+    permissions: set[str] = set()
+    for role in current_user.roles:
+        if role.code == "admin":
+            # 管理员返回全部已配置按钮权限
+            buttons = db.scalars(
+                select(MenuModel.permission).where(
+                    MenuModel.type == "button",
+                    MenuModel.permission.is_not(None),
+                ),
+            ).all()
+            return sorted(buttons)
+        for menu in role.menus:
+            if menu.type == "button" and menu.permission:
+                permissions.add(menu.permission)
+    return sorted(permissions)

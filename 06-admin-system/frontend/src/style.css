@@ -10,6 +10,19 @@ body {
   color: #1f2933;
 }
 
+/* 深色主题变量（通过 html.dark 切换） */
+html.dark body {
+  background: #12171f;
+  color: #dce4ee;
+}
+
+html.dark .page,
+html.dark .el-card,
+html.dark .el-main {
+  background: #1a222d;
+  color: #dce4ee;
+}
+
 .page {
   padding: 16px;
 }

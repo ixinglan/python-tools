@@ -5,6 +5,7 @@
 
 import random
 from dataclasses import dataclass, field
+from typing import Optional
 
 
 SIZE = 4  # 棋盘是 4x4
@@ -17,6 +18,10 @@ class Board:
     grid: list[list[int]] = field(default_factory=lambda: [[0] * SIZE for _ in range(SIZE)])
     score: int = 0
     game_over: bool = False
+    # 最近一次生成新方块的位置，界面用它做"出现"动画
+    last_spawn: Optional[tuple[int, int]] = None
+    # 撤销栈：保存每次移动前的 (grid, score)
+    _history: list[tuple[list[list[int]], int]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         """初始化后自动生成两个起始方块。"""
@@ -28,13 +33,15 @@ class Board:
         """返回所有空格子的坐标 [(行, 列), ...]。"""
         return [(r, c) for r in range(SIZE) for c in range(SIZE) if self.grid[r][c] == 0]
 
-    def add_random_tile(self) -> None:
-        """在一个随机空格子里生成 2（90%）或 4（10%）。"""
+    def add_random_tile(self) -> Optional[tuple[int, int]]:
+        """在一个随机空格子里生成 2（90%）或 4（10%），返回坐标。"""
         empty = self.empty_cells()
         if not empty:
-            return
+            return None
         row, col = random.choice(empty)
         self.grid[row][col] = 2 if random.random() < 0.9 else 4
+        self.last_spawn = (row, col)
+        return self.last_spawn
 
     @staticmethod
     def merge_line(line: list[int]) -> tuple[list[int], int]:
@@ -70,6 +77,10 @@ class Board:
         返回 False 表示该方向无法移动（按错方向不会浪费方块）。
         spawn=False 时移动后不生成新方块，方便单元测试验证移动结果。
         """
+        # 记录移动前的状态，用于撤销
+        score_before_move = self.score
+        grid_before_move = [list(row) for row in self.grid]
+
         # 把棋盘按方向取出"一行行"来处理
         lines: list[list[int]] = []
         if direction == "left":
@@ -96,6 +107,9 @@ class Board:
         if not moved:
             return False
 
+        self._history.append((grid_before_move, score_before_move))
+        self._history = self._history[-10:]  # 最多保留最近 10 步
+
         # 把处理好的行写回 grid（up/down 需要转置回去）
         if direction in ("left", "right"):
             for r in range(SIZE):
@@ -109,6 +123,14 @@ class Board:
         if spawn:
             self.add_random_tile()
         self.game_over = not self.can_move()
+        return True
+
+    def undo(self) -> bool:
+        """撤销上一步移动。成功返回 True。"""
+        if not self._history:
+            return False
+        self.grid, self.score = self._history.pop()
+        self.game_over = False
         return True
 
     def can_move(self) -> bool:

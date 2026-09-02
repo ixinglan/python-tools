@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: sqlite:///./data/admin.db
+      SECRET_KEY: change-me-in-production-please-0123456789
+    volumes:
+      - ./backend/data:/app/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+# 切换到 PostgreSQL 时取消注释，并把 backend 的 DATABASE_URL 改为：
+# postgresql+psycopg://admin:secret@db:5432/admin
+#  services:
+#    db:
+#      image: postgres:16-alpine
+#      environment:
+#        POSTGRES_USER: admin
+#        POSTGRES_PASSWORD: secret
+#        POSTGRES_DB: admin

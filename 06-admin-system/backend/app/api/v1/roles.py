@@ -9,7 +9,8 @@ from ...models.menu import Menu
 from ...models.role import Role
 from ...models.user import User
 from ...schemas import RoleCreate, RoleOut, RoleUpdate
-from .deps import require_admin
+from ...core.cache import cache
+from .deps import require_admin, require_permission
 
 router = APIRouter(prefix="/roles", tags=["角色管理"])
 
@@ -39,7 +40,7 @@ def list_roles(db: Session = Depends(get_db), _: User = Depends(require_admin)) 
 
 
 @router.post("", response_model=RoleOut, status_code=status.HTTP_201_CREATED)
-def create_role(payload: RoleCreate, db: Session = Depends(get_db), _: User = Depends(require_admin)) -> RoleOut:
+def create_role(payload: RoleCreate, db: Session = Depends(get_db), _: User = Depends(require_permission("system:role:create"))) -> RoleOut:
     """新增角色。"""
     if db.scalar(select(Role).where((Role.name == payload.name) | (Role.code == payload.code))):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="角色名称或编码已存在")
@@ -47,6 +48,7 @@ def create_role(payload: RoleCreate, db: Session = Depends(get_db), _: User = De
     set_menus(db, role, payload.menu_ids)
     db.add(role)
     db.commit()
+    cache.delete_prefix("menus:")
     return role_to_out(role)
 
 
@@ -55,7 +57,7 @@ def update_role(
     role_id: int,
     payload: RoleUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_admin),
+    _: User = Depends(require_permission("system:role:update")),
 ) -> RoleOut:
     """修改角色及其菜单。"""
     role = db.get(Role, role_id)
@@ -66,11 +68,12 @@ def update_role(
     role.description = payload.description
     set_menus(db, role, payload.menu_ids)
     db.commit()
+    cache.delete_prefix("menus:")
     return role_to_out(role)
 
 
 @router.delete("/{role_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_role(role_id: int, db: Session = Depends(get_db), _: User = Depends(require_admin)) -> None:
+def delete_role(role_id: int, db: Session = Depends(get_db), _: User = Depends(require_permission("system:role:delete"))) -> None:
     """删除角色。"""
     role = db.get(Role, role_id)
     if role is None:
@@ -79,3 +82,4 @@ def delete_role(role_id: int, db: Session = Depends(get_db), _: User = Depends(r
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="内置管理员角色不能删除")
     db.delete(role)
     db.commit()
+    cache.delete_prefix("menus:")

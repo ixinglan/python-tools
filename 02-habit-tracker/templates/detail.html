@@ -24,7 +24,21 @@
 </section>
 
 <section class="card">
-  <h3>最近 14 天</h3>
+  <h3>补卡</h3>
+  <form method="post" action="/habits/{{ habit.id }}/checkin" class="form-row">
+    <input type="date" name="check_date" value="{{ today_iso }}" min="{{ min_date_iso }}" max="{{ today_iso }}">
+    <button type="submit">补卡 / 取消</button>
+  </form>
+  <p class="muted">只能补最近 7 天内的记录</p>
+</section>
+
+<section class="card">
+  <h3>最近 30 天走势</h3>
+  <canvas id="habit-chart" height="100"></canvas>
+</section>
+
+<section class="card">
+  <h3>最近 30 天</h3>
   <ul class="day-list">
     {% for day in days %}
     <li class="day {{ 'done' if day.checked else '' }}">
@@ -34,4 +48,33 @@
     {% endfor %}
   </ul>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  // 从后端 /chart-data 拉取打卡数据，用 Chart.js 画折线图
+  fetch("/habits/{{ habit.id }}/chart-data")
+    .then((response) => response.json())
+    .then((data) => {
+      const ctx = document.getElementById("habit-chart");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: "是否打卡",
+            data: data.values,
+            borderColor: "#1e7d32",
+            backgroundColor: "rgba(30, 125, 50, 0.15)",
+            stepped: true,
+            fill: true
+          }]
+        },
+        options: {
+          scales: { y: { min: 0, max: 1, ticks: { stepSize: 1 } } }
+        }
+      });
+    });
+</script>
 {% endblock %}
